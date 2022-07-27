@@ -1,0 +1,45 @@
+由于 Xray 没有相应的api调整路由，所以需要手动配置一下 Xray 的配置文件。
+
+Xray 配置文件路径: /usr/local/etc/xray/config.json
+
+配置教程文档: https://xtls.github.io/config/routing.html#routingobject
+
+现在给出一个在原有基础上屏蔽百度定位 和 360 的 routing 样本
+
+  "routing": {
+    "rules": [
+      {
+        "inboundTag": [
+          "api"
+        ],
+        "outboundTag": "api",
+        "type": "field"
+      },
+      {
+        "type": "field",
+        "protocol": [
+          "bittorrent"
+        ],
+        "outboundTag": "blackhole"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "regexp:(api|ps|sv|offnavi|newvector|ulog.imap|newloc)(.map|).(baidu|n.shifen).com",
+          "regexp:(.+.|^)(360|so).(cn|com)"
+        ],
+        "outboundTag": "blackhole"
+      },
+      {
+        "type": "field",
+        "ip": [
+          "127.0.0.1/32",
+          "10.0.0.0/8",
+          "fc00::/7",
+          "fe80::/10",
+          "172.16.0.0/12"
+        ],
+        "outboundTag": "blackhole"
+      }
+    ]
+  }
